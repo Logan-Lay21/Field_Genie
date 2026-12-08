@@ -446,6 +446,60 @@ write_csv(smooth_county_curves, "data/smooth_madison_county_curves_2020_2025.csv
 
 # Soooo cool! 2020 - 2025 there are some sweet patterns!
 
+county_list <- c("Madison", "Jefferson", "Bonneville", "Fremont", "Bingham")
+
+county_creator <- function(name) {
+  county_fc <- counties$
+  filter(ee$Filter$eq("STATEFP", "16"))$
+  filter(ee$Filter$eq("NAME", name))
+  
+  county_fc$geometry()
+}
+
+combos <- tidyr::crossing(county = county_list, year = 2020:2025)
+
+counties_curves <- map2(combos$county, combos$year, \(x,y) field_curve(county_creator(x), paste0(y, "-04-01"), scale=250, cdl_year = y-1) |> mutate(county = x)) |> 
+  list_rbind()
+
+write_csv(counties_curves, "data/east_idaho_county_curves_2020_2025.csv")
+
+test <- field_curve(county_creator("Jefferson"), "2023-04-01", scale = 250, cdl_year = 2022)
+
+ggplot(
+  counties_curves, aes(x = week, y = ndvi, color = county)
+) +
+  facet_wrap(~ year) +
+  geom_line() +
+  geom_point(size=1)
+
+
+
+smooth_east_idaho_county_curves <- counties_curves |> 
+  group_by(county, year) |> 
+  arrange(week) |> 
+  mutate(
+    smooth_ndvi = case_when(
+      is.na(lag(ndvi)) ~ ndvi,
+      is.na(lead(ndvi)) ~ ndvi,
+      .default = (lag(ndvi) + ndvi + lead(ndvi)) - pmax(lag(ndvi), ndvi, lead(ndvi)) - pmin(lag(ndvi), ndvi, lead(ndvi))
+    )
+  ) |> 
+  ungroup() |> 
+  arrange(county, year, week)
+
+write_csv(smooth_east_idaho_county_curves, "data/smooth_east_idaho_county_curves_2020_2025.csv")
+
+ggplot(
+  smooth_east_idaho_county_curves, aes(x = week, y = smooth_ndvi, color = county)
+) +
+  facet_wrap(~ year) +
+  geom_line() +
+  geom_point(size=1)
+
+
+
+
+#==========================================
 # Doing a crop match based on pixels
 
 cdl_lookup <- tribble(
@@ -549,6 +603,50 @@ ggplot(
   theme(
     axis.text.x = element_text(angle=45, hjust=1)
   )
+
+#======================Making a crop identification pipeline=============
+
+county_creator <- function(name) {
+  county_fc <- counties$
+  filter(ee$Filter$eq("STATEFP", "16"))$
+  filter(ee$Filter$eq("NAME", name))
+  
+  county_fc$geometry()
+}
+
+identify_crop <- function(county, year, scale = 60) {
+  cdl_now <- ee$ImageCollection("USDA/NASS/CDL")$
+  filterDate(paste0(year, "-01-01"), paste0(year, "-12-31"))$
+  first()$
+  select("cropland")
+  
+  masked <- cdl_now$updateMask(grain_mask(year-1))
+
+  hist <- masked$reduceRegion(
+  reducer = ee$Reducer$frequencyHistogram(),
+  geometry = county_creator(county),
+  scale = scale,
+  maxPixels = 1e10
+  )
+  
+  raw <- unlist(hist$getInfo())
+
+  enframe(raw, name = "code", value = "pixels") |>
+  mutate(code = as.integer(str_remove(code, "cropland\\."))) |>
+  left_join(cdl_lookup, by = "code") |>
+  mutate(
+    pct    = pixels / sum(pixels) * 100,
+    county = county,
+    year   = year
+  ) |>
+  arrange(desc(pct))
+
+}
+
+identify_crop("Bingham", 2022)
+identify_crop("Madison", 2022)
+
+
 
 
 #==================Using the NASS Quick Stats API========================
