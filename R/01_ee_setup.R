@@ -11,6 +11,56 @@ mapviewOptions(basemaps = c("Esri.WorldImagery", "OpenStreetMap"))
 
 ee$Initialize(project = Sys.getenv("EE_PROJECT"))
 
+cdl_lookup <- tribble(
+  ~code, ~crop,
+  1,   "Corn",
+  21,  "Barley",
+  23,  "Spring Wheat",
+  24,  "Winter Wheat",
+  28,  "Oats",
+  30,  "Speltz",
+  36,  "Alfalfa",
+  37,  "Other Hay",
+  43,  "Potatoes",
+  61,  "Fallow/Idle",
+  111, "Open Water",
+  121, "Developed/Open Space",
+  122, "Developed/Low Intensity",
+  123, "Developed/Med Intensity",
+  124, "Developed/High Intensity",
+  152, "Shrubland",
+  176, "Grass/Pasture",
+  195, "Herbaceous Wetlands",
+  59,  "Sod/Grass Seed",
+  112, "Perennial Ice/Snow",
+  131, "Barren",
+  141, "Deciduous Forest",
+  142, "Evergreen Forest",
+  143, "Mixed Forest",
+  190, "Woody Wetlands",
+  205, "Triticale",
+  225, "Dbl Crop WinWht/Corn",
+  228, "Dbl Crop Triticale/Corn",
+  246, "Radishes",
+  4,   "Sorghum",
+  5,   "Soybeans",
+  12,  "Sweet Corn",
+  22,  "Durum Wheat",
+  25,  "Other Small Grains",
+  27,  "Rye",
+  31,  "Canola",
+  32,  "Flaxseed",
+  33,  "Safflower",
+  35,  "Mustard",
+  41,  "Sugarbeets",
+  42,  "Dry Beans",
+  44,  "Other Crops",
+  51,  "Chick Peas",
+  52,  "Lentils",
+  53,  "Peas",
+  58,  "Clover/Wildflowers"
+)
+
 #==========================================Lessons with Claude=======================================#
 
 #=====Lesson 1========#
@@ -112,27 +162,6 @@ raw
 crop_tbl <- enframe(raw, name="code", value="pixels") |> 
   mutate(code = as.integer(str_remove(code, "cropland\\.")))
 
-cdl_lookup <- tribble(
-  ~code, ~crop,
-  1,   "Corn",
-  21,  "Barley",
-  23,  "Spring Wheat",
-  24,  "Winter Wheat",
-  28,  "Oats",
-  30,  "Speltz",
-  36,  "Alfalfa",
-  37,  "Other Hay",
-  43,  "Potatoes",
-  61,  "Fallow/Idle",
-  111, "Open Water",
-  121, "Developed/Open Space",
-  122, "Developed/Low Intensity",
-  123, "Developed/Med Intensity",
-  124, "Developed/High Intensity",
-  152, "Shrubland",
-  176, "Grass/Pasture",
-  195, "Herbaceous Wetlands"
-)
 
 crop_tbl |> 
   group_by() |> 
@@ -502,27 +531,6 @@ ggplot(
 #==========================================
 # Doing a crop match based on pixels
 
-cdl_lookup <- tribble(
-  ~code, ~crop,
-  1,   "Corn",
-  21,  "Barley",
-  23,  "Spring Wheat",
-  24,  "Winter Wheat",
-  28,  "Oats",
-  30,  "Speltz",
-  36,  "Alfalfa",
-  37,  "Other Hay",
-  43,  "Potatoes",
-  61,  "Fallow/Idle",
-  111, "Open Water",
-  121, "Developed/Open Space",
-  122, "Developed/Low Intensity",
-  123, "Developed/Med Intensity",
-  124, "Developed/High Intensity",
-  152, "Shrubland",
-  176, "Grass/Pasture",
-  195, "Herbaceous Wetlands"
-)
 
 field_crops <- function(geometry, year) {
   cdl <- ee$ImageCollection("USDA/NASS/CDL")$
@@ -566,27 +574,6 @@ raw
 crop_tbl <- enframe(raw, name="code", value="pixels") |> 
   mutate(code = as.integer(str_remove(code, "cropland\\.")))
 
-cdl_lookup <- tribble(
-  ~code, ~crop,
-  1,   "Corn",
-  21,  "Barley",
-  23,  "Spring Wheat",
-  24,  "Winter Wheat",
-  28,  "Oats",
-  30,  "Speltz",
-  36,  "Alfalfa",
-  37,  "Other Hay",
-  43,  "Potatoes",
-  61,  "Fallow/Idle",
-  111, "Open Water",
-  121, "Developed/Open Space",
-  122, "Developed/Low Intensity",
-  123, "Developed/Med Intensity",
-  124, "Developed/High Intensity",
-  152, "Shrubland",
-  176, "Grass/Pasture",
-  195, "Herbaceous Wetlands"
-)
 
 crop_tbl |> 
   group_by() |> 
@@ -644,10 +631,15 @@ identify_crop <- function(county, year, scale = 60) {
 }
 
 identify_crop("Bingham", 2022)
+
 identify_crop("Madison", 2022)
 
+county_crop_identification <- map2(combos$county, combos$year, identify_crop) |> 
+  list_rbind()
 
+View(county_crop_identification)
 
+# write_csv(county_crop_identification, "data/east_idaho_crop_check_2020_2025.csv")
 
 #==================Using the NASS Quick Stats API========================
 
