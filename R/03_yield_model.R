@@ -88,3 +88,38 @@ ggplot(model_data_12, aes(peak_ndvi, yield, color = county)) +
   geom_point(size = 3) +
   geom_text(aes(label = year), vjust = -1, size = 3, show.legend = FALSE) +
   labs(x = "Peak NDVI (weeks 8-12)", y = "Barley yield (bu/ac)")
+
+
+# ==============Model Time======================
+
+fit_all <- lm(yield ~ mean_ndvi, data = model_data_12)
+summary(fit_all)
+
+years <- unique(model_data_12$year)
+
+loyo <- map(years, \(yr) {
+  train <- model_data_12 |> filter(year != yr)
+  test <- model_data_12 |> filter(year == yr)
+
+  county_avgs <- train |> 
+    group_by(county) |> 
+    summarise(county_baseline = mean(yield))
+
+  fit <- lm(yield ~ mean_ndvi, data = train)
+
+  test |> 
+    left_join(county_avgs, by = "county") |> 
+    mutate(
+    pred = predict(fit, newdata = test),
+    baseline = mean(train$yield)
+  )
+}) |> list_rbind()
+
+
+# ==Scoring the Model==
+
+loyo |> summarize(
+  rmse_model = sqrt(mean((yield - pred)^2)),
+  rmse_baseline = sqrt(mean((yield - baseline)^2)),
+  rmse_county = sqrt(mean((yield - county_baseline)^2))
+)
