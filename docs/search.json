@@ -1,0 +1,212 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "FieldGenie: Forecasting Barley Yield from Space",
+    "section": "",
+    "text": "Can in-season Sentinel-2 NDVI predict East Idaho county barley yields before harvest?\n\n\nLogan Lay · DS 499 Senior Project · BYU-Idaho · Fall 2026\n\n\nRead the blog See the findings View the poster"
+  },
+  {
+    "objectID": "index.html#the-question",
+    "href": "index.html#the-question",
+    "title": "FieldGenie: Forecasting Barley Yield from Space",
+    "section": "The question",
+    "text": "The question\nFarmers make marketing and input decisions months before harvest, but official yield numbers only arrive after the season ends. Satellites photograph every field every few days. If crop greenness (NDVI) tracks final yield, a farmer could get an early read on their season.\nFieldGenie is my senior project for the BYU-Idaho data science program: a pipeline that turns Sentinel-2 imagery into weekly greenness curves for East Idaho grain fields, then tests how early those curves can forecast county barley yield."
+  },
+  {
+    "objectID": "index.html#the-pipeline",
+    "href": "index.html#the-pipeline",
+    "title": "FieldGenie: Forecasting Barley Yield from Space",
+    "section": "The pipeline",
+    "text": "The pipeline\n\n\nClean Mask clouds, compute NDVI for every image\nMask Keep only last year’s grain fields (prior-year CDL), so it works mid-season\nWeekly Weekly median composite, averaged over each county, starting April 1\nSmooth 3-week rolling median knocks out cloud spikes\nSummarize Mean NDVI from week 8 to the forecast cutoff\nModel Linear regression, scored with leave-one-year-out cross-validation"
+  },
+  {
+    "objectID": "index.html#start-reading",
+    "href": "index.html#start-reading",
+    "title": "FieldGenie: Forecasting Barley Yield from Space",
+    "section": "Start reading",
+    "text": "Start reading\n\nThe project went through three phases, and each has a post: the original plan, the part where reality rewrote it, and the final results and poster. Head to the blog to follow the story in order, or jump to the findings if you just want the numbers."
+  },
+  {
+    "objectID": "index.html#data",
+    "href": "index.html#data",
+    "title": "FieldGenie: Forecasting Barley Yield from Space",
+    "section": "Data",
+    "text": "Data\n\nSentinel-2 surface reflectance, 2020 to 2025, via Google Earth Engine\nCloud Score+ cloud masking\nUSDA Cropland Data Layer (CDL) for a small-grain mask (barley + spring wheat)\nUSDA NASS county barley yields (bu/ac)\nFive East Idaho counties: Madison, Jefferson, Bonneville, Fremont, Bingham\n\nCode and cached data live in the GitHub repo."
+  },
+  {
+    "objectID": "posts/02-plans-change.html",
+    "href": "posts/02-plans-change.html",
+    "title": "Post 2: Plans Change (and the Data Gets a Vote)",
+    "section": "",
+    "text": "If Post 1 was the plan, this one is the receipts. Here is how the project I proposed turned into the project I actually finished."
+  },
+  {
+    "objectID": "posts/02-plans-change.html#the-timeline-told-by-my-own-commit-messages",
+    "href": "posts/02-plans-change.html#the-timeline-told-by-my-own-commit-messages",
+    "title": "Post 2: Plans Change (and the Data Gets a Vote)",
+    "section": "The timeline, told by my own commit messages",
+    "text": "The timeline, told by my own commit messages\nMy git history is a surprisingly honest diary:\n\nSep 28: “added data to the gitignore,” then “requirements set up txt and beginning of setup file”\nOct 3: “SOO much progress. learning about crop/field ndvi curves. also identified what crops were in what field.”\nNov 3: “its been a while, but this is the updated repo with all the new changes to the pipelined data handling and tests”\nNov 18: “smoothed curves and pipeline mapped with madison county 2020-2025”\nDec 7 to 9: “pipeline for crop identification made,” then “getting data ready for da model,” then “Poster all made!”\n\nYou can see the gap in the middle. The early weeks were learning Earth Engine. The late weeks were where everything actually came together."
+  },
+  {
+    "objectID": "posts/02-plans-change.html#what-changed",
+    "href": "posts/02-plans-change.html#what-changed",
+    "title": "Post 2: Plans Change (and the Data Gets a Vote)",
+    "section": "What changed",
+    "text": "What changed\n\nThe map became a county table\nThe proposal was a 100 m grid and a field-drawing app. What I ended up with is a county-level forecast across five East Idaho counties: Madison, Jefferson, Bonneville, Fremont, and Bingham. A yield forecast needs yields to learn from, and the official numbers I could get at scale were USDA NASS county estimates, so the model had to live at the county level.\n\n\n\n\n\n\nTipYour turn\n\n\n\nIs that really why? Replace this with the actual story: how long did you chase the field-level idea, and what made you decide to change course? Also: how did it feel to give up the Shiny app?\n\n\n\n\nBarley took the spotlight\nThe proposal said wheat and barley. The final yield data is barley only (NASS county barley yields), with a mask that keeps barley and spring wheat fields.\n\n\nLast year’s crop map\nA crop map for this year’s season doesn’t exist until after the season, which defeats the whole point of an in-season forecast. My fix was to use last year’s Cropland Data Layer to decide which pixels were grain. That made mid-season forecasts possible, and it also created a new problem: farmers rotate crops. In Bingham County, only about 35% of the mask was still grain the following year. A lot of it had gone to potatoes.\n\n\nClouds ruin everything\nSatellite images have clouds in them, shockingly. The cleanup became its own mini pipeline: Cloud Score+ masking, weekly median composites, a 3-week rolling median to knock out spikes, and then averaging NDVI over the weeks I trusted.\n\n\nMean, not sum\nWhen I collapsed each curve into one number, I used the mean NDVI, not the sum. Cloudy weeks get dropped, so a sum would reward county-years that just happened to have more clear weeks. A small decision, but it’s the kind of thing that quietly breaks a model.\n\n\nTesting against the future\nI scored the model with leave-one-year-out cross-validation instead of leaving out one county-year at a time. Weather hits every county in the same year, so leaving out one row at a time would let the model peek at the season it was trying to predict."
+  },
+  {
+    "objectID": "posts/02-plans-change.html#what-i-learned",
+    "href": "posts/02-plans-change.html#what-i-learned",
+    "title": "Post 2: Plans Change (and the Data Gets a Vote)",
+    "section": "What I learned",
+    "text": "What I learned\n\nA model is only good compared to something boring. My NDVI model looks great next to guessing the East Idaho average, and much less dramatic next to each county’s own average. The honest number is the second one.\nCache everything. I saved each stage of the pipeline to a CSV so I could rerun the model without hitting Earth Engine or the NASS API again.\nThe first plan is a hypothesis. The proposal was my best guess before I’d touched the data. The data had better information.\n\n\n\n\n\n\n\nTipYour turn\n\n\n\nThis is the heart of the post, and nobody can write it but you. A few prompts:\n\nWhat was the single hardest moment of the project? What did you try?\nWhat did you learn about Earth Engine, GIS, or remote sensing that you didn’t expect?\nAnything about managing a solo project, hours, or motivation?\nIf you want to mention switching senior project classes, this is the place."
+  },
+  {
+    "objectID": "posts/01-the-plan.html",
+    "href": "posts/01-the-plan.html",
+    "title": "Post 1: Why I Wanted to Forecast Barley from Space",
+    "section": "",
+    "text": "Every senior project starts with a constraint, and mine had three. I wanted something that mixed GIS and data science. I knew almost nothing about professional GIS. And I did not want to wander so far from what I already knew (R, the tidyverse, models) that I’d spend the whole semester just learning tools.\nAgriculture and forestry kept pulling at me, and I live in a part of Idaho where the Snake River Plain is basically one giant grain field. So the question got simple."
+  },
+  {
+    "objectID": "posts/01-the-plan.html#the-idea",
+    "href": "posts/01-the-plan.html#the-idea",
+    "title": "Post 1: Why I Wanted to Forecast Barley from Space",
+    "section": "The idea",
+    "text": "The idea\nFarmers make marketing and input decisions months before harvest, but the official yield numbers only show up after the season ends. Meanwhile, Sentinel-2 satellites photograph every field every few days. Healthy, productive crops are greener, and satellites can measure that greenness (it’s called NDVI).\nSo: if greenness tracks final yield, could a farmer get an early read on their season?\nI named it FieldGenie."
+  },
+  {
+    "objectID": "posts/01-the-plan.html#the-original-plan",
+    "href": "posts/01-the-plan.html#the-original-plan",
+    "title": "Post 1: Why I Wanted to Forecast Barley from Space",
+    "section": "The original plan",
+    "text": "The original plan\nThe proposal I turned in was, let’s say, confident:\n\nForecast in-season yield for Snake River Plain wheat and barley using Google Earth Engine through R (rgee)\nBuild weekly NDVI composites on a 100 m grid covering Madison County first, then expand\nFit a regression model on partial-season vegetation data, then validate it with leave-one-year-out testing\nShip it as a free R Shiny app where a farmer draws their own field on a satellite map and gets back an NDVI curve compared to past seasons, plus a yield range\nDo all of it in about 126 hours, roughly 9 a week, with a milestone schedule running from requirements in early October to a final demo in week 14\n\nThe stack was rgee, sf, terra, tidyverse, tidymodels, Parquet files queried with DuckDB, and Shiny with Leaflet. Looking back, that is a lot of stack for one person and one semester."
+  },
+  {
+    "objectID": "posts/01-the-plan.html#finding-real-people",
+    "href": "posts/01-the-plan.html#finding-real-people",
+    "title": "Post 1: Why I Wanted to Forecast Barley from Space",
+    "section": "Finding real people",
+    "text": "Finding real people\nI didn’t want this to be a pure desk exercise, so I emailed BYU-Idaho’s Applied Plant Science department and the university farm. That led to a meeting with a crop and soil science professor, who agreed to look through old combine yield-monitor data from the university (2018 to 2019, uncalibrated) and share a folder with me. Real yield data from a real field would be the perfect test for the app.\n\n\n\n\n\n\nTipYour turn\n\n\n\nAdd 2 or 3 sentences in your own voice here:\n\nWhat did the meeting with the professor actually feel like? Any advice that stuck with you?\nWhy did the “draw your own field” idea matter to you? Who did you picture using it?\nWas there a moment early on where the plan felt too big?\nDo you want to name the professor (with their OK)? Right now they’re unnamed."
+  },
+  {
+    "objectID": "posts/01-the-plan.html#what-id-tell-you-in-the-next-post",
+    "href": "posts/01-the-plan.html#what-id-tell-you-in-the-next-post",
+    "title": "Post 1: Why I Wanted to Forecast Barley from Space",
+    "section": "What I’d tell you in the next post",
+    "text": "What I’d tell you in the next post\nSpoiler: some of this survived and some of it did not. The next post is about what changed, and why the data had a vote."
+  },
+  {
+    "objectID": "poster.html",
+    "href": "poster.html",
+    "title": "Poster",
+    "section": "",
+    "text": "Download the PDF\n\n\n\n\n\nFieldGenie: Forecasting Barley Yield from Space, DS 499 Senior Project poster\n\n\n\nClick the poster to zoom in. The full-resolution version is in the PDF."
+  },
+  {
+    "objectID": "blog.html",
+    "href": "blog.html",
+    "title": "The FieldGenie Blog",
+    "section": "",
+    "text": "Post 1: Why I Wanted to Forecast Barley from Space\n\n\n\nThe plan\n\n\n\nHow a GIS-curious data science student ended up with a satellite crop forecasting project, and the ambitious original plan.\n\n\n\nDec 14, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nPost 2: Plans Change (and the Data Gets a Vote)\n\n\n\nWhat changed\n\n\n\nFrom a Madison County Shiny app to a five-county forecast: what I had to change and what I learned along the way.\n\n\n\nDec 15, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nPost 3: How FieldGenie Works, and How Well\n\n\n\nResults\n\n\n\nThe pipeline, the numbers, and the honest caveats behind the forecast.\n\n\n\nDec 16, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nPost 4: Poster Day and What I’d Tell Week-One Me\n\n\n\nWrap-up\n\n\n\nTurning a semester into one poster and one presentation, plus the final lessons.\n\n\n\nDec 17, 2026\n\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "posts/04-poster-and-takeaways.html",
+    "href": "posts/04-poster-and-takeaways.html",
+    "title": "Post 4: Poster Day and What I’d Tell Week-One Me",
+    "section": "",
+    "text": "The last piece of a senior project is squeezing a semester onto one poster, and then standing next to it and explaining it out loud."
+  },
+  {
+    "objectID": "posts/04-poster-and-takeaways.html#the-poster",
+    "href": "posts/04-poster-and-takeaways.html#the-poster",
+    "title": "Post 4: Poster Day and What I’d Tell Week-One Me",
+    "section": "The poster",
+    "text": "The poster\n\n\n\n\nThe FieldGenie poster\n\n\n\nI built the figures in R and sized each one in inches to match its spot on the poster, so the font sizes on screen are the real printed font sizes. The poster tells the story in the order a reader needs it: the question, the data, the six-step pipeline, how good the forecast is, and the catch about crop rotation. The full-size PDF is here.\n\n\n\n\n\n\nTipYour turn\n\n\n\nFill in the part only you know:\n\nHow did the poster come together? What got cut?\nWhat happened at the presentation? Who was there, what questions did you get, and what would you change?\nAnything that was harder to explain out loud than it was to build?"
+  },
+  {
+    "objectID": "posts/04-poster-and-takeaways.html#what-i-learned",
+    "href": "posts/04-poster-and-takeaways.html#what-i-learned",
+    "title": "Post 4: Poster Day and What I’d Tell Week-One Me",
+    "section": "What I learned",
+    "text": "What I learned\nTechnically:\n\nPulling and processing Sentinel-2 imagery in Google Earth Engine through R\nCloud masking, weekly compositing, and smoothing a time series\nUsing the Cropland Data Layer as a crop mask, and discovering what crop rotation does to it\nCalling the USDA NASS API from R and joining it to satellite features\nValidating with leave-one-year-out cross-validation and comparing against honest baselines\nMaking print-ready figures that hold up at poster scale\n\nAnd the less technical stuff:\n\n\n\n\n\n\nTipYour turn\n\n\n\nA few honest sentences on what this project taught you about planning, scope, working solo, and asking people for help. What would you tell the version of you who wrote the proposal?"
+  },
+  {
+    "objectID": "posts/04-poster-and-takeaways.html#whats-next",
+    "href": "posts/04-poster-and-takeaways.html#whats-next",
+    "title": "Post 4: Poster Day and What I’d Tell Week-One Me",
+    "section": "What’s next",
+    "text": "What’s next\nThe original dream was a free app where a farmer draws their field and sees its NDVI curve against past seasons, plus a yield range. That is still the plan: build the FieldGenie app and test it against the 2019 yield-monitor data from the university farm.\nThanks for reading along."
+  },
+  {
+    "objectID": "posts/03-how-it-works.html",
+    "href": "posts/03-how-it-works.html",
+    "title": "Post 3: How FieldGenie Works, and How Well",
+    "section": "",
+    "text": "This is the technical post. If you want the short version, the findings page has the figures. Here’s the story behind them."
+  },
+  {
+    "objectID": "posts/03-how-it-works.html#the-pipeline-start-to-finish",
+    "href": "posts/03-how-it-works.html#the-pipeline-start-to-finish",
+    "title": "Post 3: How FieldGenie Works, and How Well",
+    "section": "The pipeline, start to finish",
+    "text": "The pipeline, start to finish\n\n\nClean Mask clouds with Cloud Score+ and compute NDVI for every Sentinel-2 image, 2020 to 2025, in Google Earth Engine\nMask Use last year’s Cropland Data Layer to keep only barley and spring wheat pixels\nWeekly Build a weekly median composite and average it over each county, starting April 1\nSmooth Apply a 3-week rolling median to remove cloud spikes\nSummarize Take the mean NDVI from week 8 up to a forecast cutoff\nModel Fit a linear regression to NASS county barley yields and score it with leave-one-year-out cross-validation\n\n\nThe cutoff is the important dial. It controls how much of the season the model is allowed to see, which is exactly what a farmer would have on a given date."
+  },
+  {
+    "objectID": "posts/03-how-it-works.html#what-it-found",
+    "href": "posts/03-how-it-works.html#what-it-found",
+    "title": "Post 3: How FieldGenie Works, and How Well",
+    "section": "What it found",
+    "text": "What it found\nAt the week 16 cutoff (July 22), the model’s typical error on held-out years is 10.9 bu/ac. For comparison:\n\n\n\nWhat you guess\nTypical error (bu/ac)\n\n\n\n\nEast Idaho average\n16.5\n\n\nEach county’s own average\n13.1\n\n\nNDVI model, week 16\n10.9\n\n\n\nThat is about 34% better than the regional average and about 17% better than each county’s own average. Greener counties had more barley: across all 22 county-years, NDVI and yield have a correlation of 0.80.\n\n\n\nLeave-one-year-out error by forecast date\n\n\nThe shape of that line is my favorite part. In late June the model is no better than knowing each county’s usual yield. By mid July it is clearly better. After that it gets worse again, which makes sense to me, since once the crop ripens, greenness stops tracking final yield."
+  },
+  {
+    "objectID": "posts/03-how-it-works.html#the-caveats-i-owe-you",
+    "href": "posts/03-how-it-works.html#the-caveats-i-owe-you",
+    "title": "Post 3: How FieldGenie Works, and How Well",
+    "section": "The caveats I owe you",
+    "text": "The caveats I owe you\n\nOnly 22 county-years. NASS skips some counties in some years.\nThe cutoff was the best of four I tried. That makes 10.9 a little optimistic.\nThe mask and the yields don’t match exactly. The mask keeps barley and spring wheat fields, while the yields are barley only.\nCrop rotation shrinks the mask in some counties, especially Bingham.\n\n\n\n\n\n\n\nTipYour turn\n\n\n\n\nWhy did the mask include spring wheat if the yields are barley only? Add the reasoning (or call it out as a limitation).\nAny result that surprised you, like a county-year that was way off? Bingham 2025 sits high on the scatter plot.\nOne sentence on what you would try next with more time (a second predictor, more years, more counties)."
+  },
+  {
+    "objectID": "findings.html",
+    "href": "findings.html",
+    "title": "Findings",
+    "section": "",
+    "text": "10.9 bu/ac typical error on held-out years, at the week 16 cutoff\n\n\n17% less error than each county’s own average (13.1 → 10.9)\n\n\n34% less error than the East Idaho average (16.5 → 10.9)\n\n\n\n\nLeave-one-year-out error by forecast date. In late June, NDVI is no better than knowing each county’s usual yield. By July 22 it beats it, so NDVI is catching good and bad years, not just telling counties apart. After that, ripening likely blurs the signal.\n\n\nRMSE in bu/ac, leave-one-year-out\n\n\n\n\n\n\n\n\nForecast cutoff\nNDVI model\nEach county’s average\nEast Idaho average\n\n\n\n\nWeek 12 (Jun 24)\n13.3\n13.1\n16.5\n\n\nWeek 14 (Jul 8)\n11.9\n13.1\n16.5\n\n\nWeek 16 (Jul 22)\n10.9\n13.1\n16.5\n\n\nWeek 18 (Aug 5)\n12.5\n13.1\n16.5"
+  },
+  {
+    "objectID": "findings.html#how-good-is-the-forecast",
+    "href": "findings.html#how-good-is-the-forecast",
+    "title": "Findings",
+    "section": "",
+    "text": "10.9 bu/ac typical error on held-out years, at the week 16 cutoff\n\n\n17% less error than each county’s own average (13.1 → 10.9)\n\n\n34% less error than the East Idaho average (16.5 → 10.9)\n\n\n\n\nLeave-one-year-out error by forecast date. In late June, NDVI is no better than knowing each county’s usual yield. By July 22 it beats it, so NDVI is catching good and bad years, not just telling counties apart. After that, ripening likely blurs the signal.\n\n\nRMSE in bu/ac, leave-one-year-out\n\n\n\n\n\n\n\n\nForecast cutoff\nNDVI model\nEach county’s average\nEast Idaho average\n\n\n\n\nWeek 12 (Jun 24)\n13.3\n13.1\n16.5\n\n\nWeek 14 (Jul 8)\n11.9\n13.1\n16.5\n\n\nWeek 16 (Jul 22)\n10.9\n13.1\n16.5\n\n\nWeek 18 (Aug 5)\n12.5\n13.1\n16.5"
+  },
+  {
+    "objectID": "findings.html#greener-means-more-barley",
+    "href": "findings.html#greener-means-more-barley",
+    "title": "Findings",
+    "section": "Greener means more barley",
+    "text": "Greener means more barley\n\n\nMean NDVI (weeks 8 to 16) vs. NASS barley yield for 22 county-years. Every +0.1 in NDVI is about +31 bu/ac (R² = 0.65, p &lt; 0.001)."
+  },
+  {
+    "objectID": "findings.html#greenness-season-by-season",
+    "href": "findings.html#greenness-season-by-season",
+    "title": "Findings",
+    "section": "Greenness, season by season",
+    "text": "Greenness, season by season\n\n\nSmoothed weekly NDVI over each county’s grain fields. The shaded band is the weeks the model uses (late May to the July 22 cutoff). Curves rise together and peak in early July; 2020 and 2023 peak highest."
+  },
+  {
+    "objectID": "findings.html#a-catch-crop-rotation",
+    "href": "findings.html#a-catch-crop-rotation",
+    "title": "Findings",
+    "section": "A catch: crop rotation",
+    "text": "A catch: crop rotation\n\n\nLast year’s crop map makes in-season forecasts possible, but fields rotate. Only about 35% of Bingham’s mask was still grain (much of it rotated to potatoes)."
+  },
+  {
+    "objectID": "findings.html#limitations",
+    "href": "findings.html#limitations",
+    "title": "Findings",
+    "section": "Limitations",
+    "text": "Limitations\n\n\nSmall sample. 22 county-years, since NASS skips some counties in some years.\nOptimistic cutoff. The July 22 cutoff was the best of 4 tried, so 10.9 bu/ac is a bit optimistic.\nOne predictor. A single NDVI summary and a straight line. There is plenty of room for better features.\nNext up: the FieldGenie app (draw a field, see its NDVI curve vs. past seasons and a yield range), checked against 2019 yield-monitor data."
+  }
+]
