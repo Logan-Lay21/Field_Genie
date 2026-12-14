@@ -1,0 +1,66 @@
+---
+title: "Post 2: Plans Change (and the Data Gets a Vote)"
+description: "From a Madison County Shiny app to a five-county forecast: what I had to change and what I learned along the way."
+date: 2026-12-15
+image: ../images/thumb2.jpg
+categories: [What changed]
+---
+
+If Post 1 was the plan, this one is the receipts. Here is how the project I proposed turned into the project I actually finished.
+
+## The timeline, told by my own commit messages
+
+My git history is a surprisingly honest diary:
+
+- **Sep 28:** "added data to the gitignore," then "requirements set up txt and beginning of setup file"
+- **Oct 3:** "SOO much progress. learning about crop/field ndvi curves. also identified what crops were in what field."
+- **Nov 3:** "its been a while, but this is the updated repo with all the new changes to the pipelined data handling and tests"
+- **Nov 18:** "smoothed curves and pipeline mapped with madison county 2020-2025"
+- **Dec 7 to 9:** "pipeline for crop identification made," then "getting data ready for da model," then "Poster all made!"
+
+You can see the gap in the middle. The early weeks were learning Earth Engine. The late weeks were where everything actually came together.
+
+## What changed
+
+### The map became a county table
+
+The proposal was a 100 m grid and a field-drawing app. What I ended up with is a county-level forecast across five East Idaho counties: Madison, Jefferson, Bonneville, Fremont, and Bingham. A yield forecast needs yields to learn from, and the official numbers I could get at scale were USDA NASS county estimates, so the model had to live at the county level.
+
+::: {.callout-tip title="Your turn"}
+Is that really why? Replace this with the actual story: how long did you chase the field-level idea, and what made you decide to change course? Also: how did it feel to give up the Shiny app?
+:::
+
+### Barley took the spotlight
+
+The proposal said wheat and barley. The final yield data is barley only (NASS county barley yields), with a mask that keeps barley and spring wheat fields.
+
+### Last year's crop map
+
+A crop map for this year's season doesn't exist until after the season, which defeats the whole point of an *in-season* forecast. My fix was to use **last year's** Cropland Data Layer to decide which pixels were grain. That made mid-season forecasts possible, and it also created a new problem: farmers rotate crops. In Bingham County, only about 35% of the mask was still grain the following year. A lot of it had gone to potatoes.
+
+### Clouds ruin everything
+
+Satellite images have clouds in them, shockingly. The cleanup became its own mini pipeline: Cloud Score+ masking, weekly median composites, a 3-week rolling median to knock out spikes, and then averaging NDVI over the weeks I trusted.
+
+### Mean, not sum
+
+When I collapsed each curve into one number, I used the **mean** NDVI, not the sum. Cloudy weeks get dropped, so a sum would reward county-years that just happened to have more clear weeks. A small decision, but it's the kind of thing that quietly breaks a model.
+
+### Testing against the future
+
+I scored the model with **leave-one-year-out** cross-validation instead of leaving out one county-year at a time. Weather hits every county in the same year, so leaving out one row at a time would let the model peek at the season it was trying to predict.
+
+## What I learned
+
+- **A model is only good compared to something boring.** My NDVI model looks great next to guessing the East Idaho average, and much less dramatic next to each county's own average. The honest number is the second one.
+- **Cache everything.** I saved each stage of the pipeline to a CSV so I could rerun the model without hitting Earth Engine or the NASS API again.
+- **The first plan is a hypothesis.** The proposal was my best guess before I'd touched the data. The data had better information.
+
+::: {.callout-tip title="Your turn"}
+This is the heart of the post, and nobody can write it but you. A few prompts:
+
+- What was the single hardest moment of the project? What did you try?
+- What did you learn about Earth Engine, GIS, or remote sensing that you didn't expect?
+- Anything about managing a solo project, hours, or motivation?
+- If you want to mention switching senior project classes, this is the place.
+:::

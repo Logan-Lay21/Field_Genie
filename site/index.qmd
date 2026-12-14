@@ -1,0 +1,69 @@
+---
+pagetitle: "FieldGenie: Forecasting Barley Yield from Space"
+page-layout: full
+title-block-style: none
+toc: false
+---
+
+::: {.hero}
+# FieldGenie: Forecasting Barley Yield from Space
+
+::: {.sub}
+Can in-season Sentinel-2 NDVI predict East Idaho county barley yields before harvest?
+:::
+
+::: {.byline}
+Logan Lay · DS 499 Senior Project · BYU-Idaho · Fall 2026
+:::
+
+::: {.btn-row}
+[Read the blog](blog.qmd)
+[See the findings](findings.qmd){.ghost}
+[View the poster](poster.qmd){.ghost}
+:::
+:::
+
+::: {.stat-row}
+::: {.stat}
+[10.9]{.num} [bu/ac typical error on held-out years]{.lbl}
+:::
+::: {.stat}
+[17%]{.num} [less error than each county's own average (13.1 → 10.9 bu/ac)]{.lbl}
+:::
+::: {.stat}
+[0.80]{.num} [correlation, NDVI vs. yield]{.lbl}
+:::
+:::
+
+## The question
+
+Farmers make marketing and input decisions months before harvest, but official yield numbers only arrive after the season ends. Satellites photograph every field every few days. **If crop greenness (NDVI) tracks final yield, a farmer could get an early read on their season.**
+
+FieldGenie is my senior project for the BYU-Idaho data science program: a pipeline that turns Sentinel-2 imagery into weekly greenness curves for East Idaho grain fields, then tests how early those curves can forecast county barley yield.
+
+## The pipeline
+
+::: {.steps}
+1. **Clean** Mask clouds, compute NDVI for every image
+2. **Mask** Keep only last year's grain fields (prior-year CDL), so it works mid-season
+3. **Weekly** Weekly median composite, averaged over each county, starting April 1
+4. **Smooth** 3-week rolling median knocks out cloud spikes
+5. **Summarize** Mean NDVI from week 8 to the forecast cutoff
+6. **Model** Linear regression, scored with leave-one-year-out cross-validation
+:::
+
+## Start reading
+
+::: {.card-soft}
+The project went through three phases, and each has a post: the original plan, the part where reality rewrote it, and the final results and poster. [Head to the blog](blog.qmd) to follow the story in order, or jump to the [findings](findings.qmd) if you just want the numbers.
+:::
+
+## Data
+
+- Sentinel-2 surface reflectance, 2020 to 2025, via Google Earth Engine
+- Cloud Score+ cloud masking
+- USDA Cropland Data Layer (CDL) for a small-grain mask (barley + spring wheat)
+- USDA NASS county barley yields (bu/ac)
+- Five East Idaho counties: Madison, Jefferson, Bonneville, Fremont, Bingham
+
+Code and cached data live in the [GitHub repo](https://github.com/Logan-Lay21/Field_Genie).

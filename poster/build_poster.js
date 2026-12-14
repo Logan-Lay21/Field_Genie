@@ -2,7 +2,12 @@ const pptxgen = require("pptxgenjs");
 const { applyTheme } = require("/Users/loganlay/.claude/skills/synced/31633b6c-d803-478c-b720-73a88b5cde94_556fb655-985a-438e-bc64-ca9d3e711048/pptx/scripts/apply_theme.js");
 
 const FIG = "/Users/loganlay/Field_Genie/figures/poster/";
-const OUT = "/Users/loganlay/Field_Genie/poster/FieldGenie_poster.pptx";
+const OUT = "/Users/loganlay/Field_Genie/poster/FieldGenie_poster_24x36.pptx";
+
+// Layout is designed on a 54 x 36 "design canvas" (same 3:2 shape as the print)
+// and every position, size and font is scaled by K on the way out, so the
+// printed poster is 36 x 24 inches.
+const DW = 54, K = 24 / 36;
 
 const THEME = {
   name: "FieldGenie",
@@ -16,7 +21,7 @@ const THEME = {
 };
 
 const pres = new pptxgen();
-pres.defineLayout({ name: "POSTER", width: 48, height: 36 });
+pres.defineLayout({ name: "POSTER", width: 36, height: 24 });
 pres.layout = "POSTER";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 pres.title = "FieldGenie poster";
@@ -28,11 +33,21 @@ pres.defineSlideMaster({
   objects: [],
 });
 
-const s = pres.addSlide({ masterName: "Poster" });
+const slide = pres.addSlide({ masterName: "Poster" });
+const sc = (o) => {
+  const r = { ...o };
+  for (const k of ["x", "y", "w", "h", "rectRadius", "fontSize", "paraSpaceAfter"]) if (typeof r[k] === "number") r[k] = r[k] * K;
+  return r;
+};
+const s = {
+  addText: (t, o) => slide.addText(t, sc(o)),
+  addShape: (sh, o) => slide.addShape(sh, sc(o)),
+  addImage: (o) => slide.addImage(sc(o)),
+};
 
 // ---- grid ----
 const M = 1.0, GAP = 0.85;
-const COLW = (48 - 2 * M - 2 * GAP) / 3;           // ~14.77
+const COLW = (DW - 2 * M - 2 * GAP) / 3;           // ~16.8 design units
 const X = [M, M + COLW + GAP, M + 2 * (COLW + GAP)];
 const TOP = 6.6;
 
@@ -50,15 +65,15 @@ const CAP = (text, x, y, w, h) =>
 
 // ---- title block ----
 s.addText("FieldGenie: Forecasting Barley Yield from Space", {
-  x: M, y: 0.9, w: 48 - 2 * M, h: 2.2, fontFace: THEME.headFontFace, fontSize: 110, bold: true,
+  x: M, y: 0.9, w: DW - 2 * M, h: 2.2, fontFace: THEME.headFontFace, fontSize: 110, bold: true,
   color: C.text2, margin: 0, valign: "middle", isTextBox: true, objectName: "Title",
 });
 s.addText("Can in-season Sentinel-2 NDVI predict East Idaho county barley yields before harvest?", {
-  x: M, y: 3.15, w: 48 - 2 * M, h: 1.2, fontSize: 48, color: C.text1, margin: 0, isTextBox: true,
+  x: M, y: 3.15, w: DW - 2 * M, h: 1.2, fontSize: 48, color: C.text1, margin: 0, isTextBox: true,
   objectName: "Subtitle",
 });
 s.addText("Logan Lay  ·  DS 499 Senior Project  ·  BYU-Idaho  ·  Fall 2026", {
-  x: M, y: 4.4, w: 48 - 2 * M, h: 0.9, fontSize: 34, color: "555555", margin: 0, isTextBox: true,
+  x: M, y: 4.4, w: DW - 2 * M, h: 0.9, fontSize: 34, color: "555555", margin: 0, isTextBox: true,
   objectName: "Byline",
 });
 
@@ -121,8 +136,9 @@ P([
 // =========================== COLUMN 2 ===========================
 x = X[1]; y = TOP;
 H("Greenness, season by season", x, y); y += 1.35;
-const f1h = COLW * (2850 / 4350);
-s.addImage({ path: FIG + "fig1_county_curves.png", x, y, w: COLW, h: f1h,
+const IW2 = 14.77, IX2 = x + (COLW - IW2) / 2;
+const f1h = IW2 * (2850 / 4350);
+s.addImage({ path: FIG + "fig1_county_curves.png", x: IX2, y, w: IW2, h: f1h,
   altText: "Smoothed weekly NDVI curves for five East Idaho counties, one panel per year 2020 to 2025" });
 y += f1h + 0.2;
 CAP("Smoothed weekly NDVI over each county's grain fields. Shaded band = the weeks the model uses (late May to the July 22 cutoff). Curves rise together and peak in early July; 2020 and 2023 peak highest.",
@@ -130,8 +146,8 @@ CAP("Smoothed weekly NDVI over each county's grain fields. Shaded band = the wee
 y += 2.3;
 
 H("Greener means more barley", x, y); y += 1.35;
-const f2h = COLW * (3000 / 4350);
-s.addImage({ path: FIG + "fig2_ndvi_vs_yield.png", x, y, w: COLW, h: f2h,
+const f2h = IW2 * (3000 / 4350);
+s.addImage({ path: FIG + "fig2_ndvi_vs_yield.png", x: IX2, y, w: IW2, h: f2h,
   altText: "Scatter plot of mean NDVI versus NASS barley yield with fitted regression line, r = 0.80" });
 y += f2h + 0.2;
 CAP("Mean NDVI (weeks 8-16) vs. NASS barley yield for 22 county-years. Every +0.1 in NDVI ≈ +31 bu/ac (R² = 0.65, p < 0.001).",
@@ -159,8 +175,9 @@ stats.forEach(([num, lab], i) => {
 });
 y += sh + 0.4;
 
-const f3h = COLW * (2550 / 4350);
-s.addImage({ path: FIG + "fig3_error_by_cutoff.png", x, y, w: COLW, h: f3h,
+const IW3 = 15.2, IX3 = x + (COLW - IW3) / 2;
+const f3h = IW3 * (2550 / 4350);
+s.addImage({ path: FIG + "fig3_error_by_cutoff.png", x: IX3, y, w: IW3, h: f3h,
   altText: "Line chart of leave-one-year-out prediction error by forecast cutoff week, lowest at week 16 (10.9 bu/ac)" });
 y += f3h + 0.2;
 CAP("Leave-one-year-out error by forecast date. In late June, NDVI is no better than knowing each county's usual yield. By July 22 it beats it, so NDVI is catching good and bad years, not just telling counties apart. After that, ripening likely blurs the signal.",
@@ -168,14 +185,13 @@ CAP("Leave-one-year-out error by forecast date. In late June, NDVI is no better 
 y += 2.9;
 
 H("A catch: crop rotation", x, y); y += 1.35;
-const f4h = COLW * (1950 / 4350);
-s.addImage({ path: FIG + "fig4_grain_retention.png", x, y, w: COLW, h: f4h,
+const f4h = IW3 * (1950 / 4350);
+s.addImage({ path: FIG + "fig4_grain_retention.png", x: IX3, y, w: IW3, h: f4h,
   altText: "Bar chart of the share of each county's grain mask still in barley or spring wheat; Bingham 35%, others 57 to 66%" });
 y += f4h + 0.2;
 CAP("Last year's crop map makes in-season forecasts possible, but fields rotate. Only ~35% of Bingham's mask was still grain (much of it rotated to potatoes).",
   x, y, COLW, 1.6);
 
-// ---- bottom band: limitations + next steps, spans columns 2-3? keep in col 1 end ----
 const outDir = require("path").dirname(OUT);
 require("fs").mkdirSync(outDir, { recursive: true });
 

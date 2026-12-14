@@ -1,0 +1,48 @@
+---
+title: "Post 1: Why I Wanted to Forecast Barley from Space"
+description: "How a GIS-curious data science student ended up with a satellite crop forecasting project, and the ambitious original plan."
+date: 2026-12-14
+image: ../images/thumb1.jpg
+categories: [The plan]
+---
+
+Every senior project starts with a constraint, and mine had three. I wanted something that mixed GIS and data science. I knew almost nothing about professional GIS. And I did not want to wander so far from what I already knew (R, the tidyverse, models) that I'd spend the whole semester just learning tools.
+
+Agriculture and forestry kept pulling at me, and I live in a part of Idaho where the Snake River Plain is basically one giant grain field. So the question got simple.
+
+## The idea
+
+Farmers make marketing and input decisions months before harvest, but the official yield numbers only show up after the season ends. Meanwhile, Sentinel-2 satellites photograph every field every few days. Healthy, productive crops are greener, and satellites can measure that greenness (it's called NDVI).
+
+So: **if greenness tracks final yield, could a farmer get an early read on their season?**
+
+I named it FieldGenie.
+
+## The original plan
+
+The proposal I turned in was, let's say, confident:
+
+- Forecast in-season yield for Snake River Plain **wheat and barley** using Google Earth Engine through R (`rgee`)
+- Build weekly NDVI composites on a **100 m grid** covering Madison County first, then expand
+- Fit a regression model on partial-season vegetation data, then validate it with leave-one-year-out testing
+- Ship it as a **free R Shiny app** where a farmer draws their own field on a satellite map and gets back an NDVI curve compared to past seasons, plus a yield range
+- Do all of it in about **126 hours**, roughly 9 a week, with a milestone schedule running from requirements in early October to a final demo in week 14
+
+The stack was `rgee`, `sf`, `terra`, tidyverse, tidymodels, Parquet files queried with DuckDB, and Shiny with Leaflet. Looking back, that is a lot of stack for one person and one semester.
+
+## Finding real people
+
+I didn't want this to be a pure desk exercise, so I emailed BYU-Idaho's Applied Plant Science department and the university farm. That led to a meeting with a crop and soil science professor, who agreed to look through old combine yield-monitor data from the university (2018 to 2019, uncalibrated) and share a folder with me. Real yield data from a real field would be the perfect test for the app.
+
+::: {.callout-tip title="Your turn"}
+Add 2 or 3 sentences in your own voice here:
+
+- What did the meeting with the professor actually feel like? Any advice that stuck with you?
+- Why did the "draw your own field" idea matter to you? Who did you picture using it?
+- Was there a moment early on where the plan felt too big?
+- Do you want to name the professor (with their OK)? Right now they're unnamed.
+:::
+
+## What I'd tell you in the next post
+
+Spoiler: some of this survived and some of it did not. The next post is about what changed, and why the data had a vote.

@@ -1,0 +1,35 @@
+project:
+  type: website
+  output-dir: ../docs
+
+website:
+  title: "FieldGenie"
+  site-url: https://logan-lay21.github.io/Field_Genie/
+  repo-url: https://github.com/Logan-Lay21/Field_Genie
+  navbar:
+    background: white
+    pinned: true
+    left:
+      - href: index.qmd
+        text: Home
+      - href: findings.qmd
+        text: Findings
+      - href: blog.qmd
+        text: Blog
+      - href: poster.qmd
+        text: Poster
+    right:
+      - icon: github
+        href: https://github.com/Logan-Lay21/Field_Genie
+        aria-label: GitHub repo
+  page-footer:
+    center: "Logan Lay · DS 499 Senior Project · BYU-Idaho · Fall 2026"
+
+format:
+  html:
+    theme: [default, styles.scss]
+    toc: false
+    smooth-scroll: true
+    code-fold: true
+    link-external-newwindow: true
+    lightbox: true

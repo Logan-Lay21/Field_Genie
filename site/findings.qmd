@@ -1,0 +1,66 @@
+---
+title: "Findings"
+description: "What the satellite data says about barley yield, and how much to trust it."
+---
+
+## How good is the forecast?
+
+::: {.stat-row}
+::: {.stat}
+[10.9]{.num} [bu/ac typical error on held-out years, at the week 16 cutoff]{.lbl}
+:::
+::: {.stat}
+[17%]{.num} [less error than each county's own average (13.1 → 10.9)]{.lbl}
+:::
+::: {.stat}
+[34%]{.num} [less error than the East Idaho average (16.5 → 10.9)]{.lbl}
+:::
+:::
+
+::: {.fig-card}
+![](images/fig3_error_by_cutoff.jpg){fig-alt="Line chart of leave-one-year-out RMSE by forecast cutoff week, against two baselines"}
+
+Leave-one-year-out error by forecast date. In late June, NDVI is no better than knowing each county's usual yield. By July 22 it beats it, so NDVI is catching good and bad years, not just telling counties apart. After that, ripening likely blurs the signal.
+:::
+
+| Forecast cutoff | NDVI model | Each county's average | East Idaho average |
+|---|---|---|---|
+| Week 12 (Jun 24) | 13.3 | 13.1 | 16.5 |
+| Week 14 (Jul 8) | 11.9 | 13.1 | 16.5 |
+| **Week 16 (Jul 22)** | **10.9** | 13.1 | 16.5 |
+| Week 18 (Aug 5) | 12.5 | 13.1 | 16.5 |
+
+: RMSE in bu/ac, leave-one-year-out {.striped}
+
+## Greener means more barley
+
+::: {.fig-card}
+![](images/fig2_ndvi_vs_yield.jpg){fig-alt="Scatter plot of mean NDVI against NASS barley yield for 22 county-years with fitted line"}
+
+Mean NDVI (weeks 8 to 16) vs. NASS barley yield for 22 county-years. Every +0.1 in NDVI is about +31 bu/ac (R² = 0.65, p < 0.001).
+:::
+
+## Greenness, season by season
+
+::: {.fig-card}
+![](images/fig1_county_curves.jpg){fig-alt="Smoothed weekly NDVI curves for five counties, one panel per year 2020 to 2025"}
+
+Smoothed weekly NDVI over each county's grain fields. The shaded band is the weeks the model uses (late May to the July 22 cutoff). Curves rise together and peak in early July; 2020 and 2023 peak highest.
+:::
+
+## A catch: crop rotation
+
+::: {.fig-card}
+![](images/fig4_grain_retention.jpg){fig-alt="Bar chart of how much of each county's grain mask was still grain the following year"}
+
+Last year's crop map makes in-season forecasts possible, but fields rotate. Only about 35% of Bingham's mask was still grain (much of it rotated to potatoes).
+:::
+
+## Limitations
+
+::: {.card-soft}
+- **Small sample.** 22 county-years, since NASS skips some counties in some years.
+- **Optimistic cutoff.** The July 22 cutoff was the best of 4 tried, so 10.9 bu/ac is a bit optimistic.
+- **One predictor.** A single NDVI summary and a straight line. There is plenty of room for better features.
+- **Next up:** the FieldGenie app (draw a field, see its NDVI curve vs. past seasons and a yield range), checked against 2019 yield-monitor data.
+:::

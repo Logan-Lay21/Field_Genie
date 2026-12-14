@@ -1,0 +1,51 @@
+---
+title: "Post 3: How FieldGenie Works, and How Well"
+description: "The pipeline, the numbers, and the honest caveats behind the forecast."
+date: 2026-12-16
+image: ../images/thumb3.jpg
+categories: [Results]
+---
+
+This is the technical post. If you want the short version, the [findings page](../findings.qmd) has the figures. Here's the story behind them.
+
+## The pipeline, start to finish
+
+::: {.steps}
+1. **Clean** Mask clouds with Cloud Score+ and compute NDVI for every Sentinel-2 image, 2020 to 2025, in Google Earth Engine
+2. **Mask** Use last year's Cropland Data Layer to keep only barley and spring wheat pixels
+3. **Weekly** Build a weekly median composite and average it over each county, starting April 1
+4. **Smooth** Apply a 3-week rolling median to remove cloud spikes
+5. **Summarize** Take the mean NDVI from week 8 up to a forecast cutoff
+6. **Model** Fit a linear regression to NASS county barley yields and score it with leave-one-year-out cross-validation
+:::
+
+The cutoff is the important dial. It controls how much of the season the model is allowed to see, which is exactly what a farmer would have on a given date.
+
+## What it found
+
+At the week 16 cutoff (July 22), the model's typical error on held-out years is **10.9 bu/ac**. For comparison:
+
+| What you guess | Typical error (bu/ac) |
+|---|---|
+| East Idaho average | 16.5 |
+| Each county's own average | 13.1 |
+| **NDVI model, week 16** | **10.9** |
+
+That is about 34% better than the regional average and about 17% better than each county's own average. Greener counties had more barley: across all 22 county-years, NDVI and yield have a correlation of 0.80.
+
+![Leave-one-year-out error by forecast date](../images/fig3_error_by_cutoff.jpg){fig-alt="RMSE by forecast cutoff week against two baselines"}
+
+The shape of that line is my favorite part. In late June the model is no better than knowing each county's usual yield. By mid July it is clearly better. After that it gets worse again, which makes sense to me, since once the crop ripens, greenness stops tracking final yield.
+
+## The caveats I owe you
+
+- **Only 22 county-years.** NASS skips some counties in some years.
+- **The cutoff was the best of four I tried.** That makes 10.9 a little optimistic.
+- **The mask and the yields don't match exactly.** The mask keeps barley and spring wheat fields, while the yields are barley only.
+- **Crop rotation shrinks the mask** in some counties, especially Bingham.
+
+::: {.callout-tip title="Your turn"}
+- Why did the mask include spring wheat if the yields are barley only? Add the reasoning (or call it out as a limitation).
+- Any result that surprised you, like a county-year that was way off? Bingham 2025 sits high on the scatter plot.
+- One sentence on what you would try next with more time (a second predictor, more years, more counties).
+:::

@@ -1,0 +1,14 @@
+---
+title: "Poster"
+description: "The FieldGenie research poster."
+---
+
+::: {.btn-row}
+[Download the PDF](images/FieldGenie_poster.pdf){.fg-btn}
+:::
+
+::: {.poster-frame}
+![FieldGenie: Forecasting Barley Yield from Space, DS 499 Senior Project poster](images/poster_web.jpg){fig-alt="The FieldGenie research poster"}
+:::
+
+*Click the poster to zoom in. The full-resolution version is in the PDF.*

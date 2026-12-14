@@ -1,0 +1,104 @@
+/*-- scss:defaults --*/
+$green:  #2C5F2D;   // poster forest green
+$sage:   #EEF1E2;   // poster card cream
+$leaf:   #9BBB59;   // poster bar green
+$ink:    #1f2a1f;
+$muted:  #6b6b6b;
+
+$font-family-sans-serif: Calibri, Carlito, "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+$headings-font-family: Cambria, "Source Serif 4", Georgia, "Times New Roman", serif;
+$font-size-root: 18px;
+$body-color: $ink;
+$body-bg: #ffffff;
+$link-color: $green;
+$link-hover-color: darken($green, 8%);
+$headings-color: $green;
+$headings-font-weight: 700;
+$navbar-bg: #ffffff;
+$navbar-fg: $ink;
+$navbar-hl: $green;
+$footer-bg: #ffffff;
+$footer-fg: $muted;
+$border-radius: 12px;
+
+/*-- scss:rules --*/
+.navbar { border-bottom: 3px solid $leaf; }
+.navbar-brand .navbar-title { font-family: $headings-font-family; font-weight: 700; font-size: 1.3rem; color: $green; }
+.nav-footer { border-top: 1px solid #e7e7e7; font-size: .85rem; }
+
+h1, h2, h3 { letter-spacing: -0.01em; }
+h2 { margin-top: 2.6rem; border-bottom: none; }
+.quarto-title h1.title { font-size: clamp(2rem, 4.5vw, 2.9rem); line-height: 1.1; }
+.quarto-title-meta { color: $muted; }
+em, figcaption, .figure-caption { color: $muted; }
+figcaption, .figure-caption { font-style: italic; font-size: .85rem; }
+img { border-radius: 8px; }
+
+/* ---------- hero ---------- */
+.hero { padding: 2.6rem 0 1rem; }
+.hero h1 { font-family: $headings-font-family; font-size: clamp(2.3rem, 6vw, 4rem); line-height: 1.05; color: $green; margin: 0 0 .8rem; }
+.hero .sub { font-size: 1.45rem; line-height: 1.3; margin-bottom: .8rem; }
+.hero .byline { color: $muted; font-size: 1rem; }
+.btn-row { display: flex; gap: .7rem; flex-wrap: wrap; margin: 1.4rem 0 .4rem; }
+.btn-row a, a.fg-btn {
+  display: inline-block; padding: .55rem 1.2rem; border-radius: 999px; text-decoration: none;
+  font-weight: 700; background: $green; color: #fff; border: 2px solid $green; transition: all .15s;
+}
+.btn-row a.ghost, a.fg-btn.ghost { background: transparent; color: $green; }
+.btn-row a:hover, a.fg-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(44,95,45,.22); color: #fff; background: darken($green, 6%); }
+.btn-row a.ghost:hover, a.fg-btn.ghost:hover { color: $green; background: $sage; }
+
+/* ---------- stat cards (poster style) ---------- */
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin: 1.6rem 0 2rem; }
+.stat { background: $sage; border-radius: 14px; padding: 1.3rem 1rem 1.1rem; text-align: center; }
+.stat .num { display: block; font-family: $headings-font-family; font-weight: 700; font-size: 3.2rem; line-height: 1; color: $green; }
+.stat .lbl { display: block; margin-top: .55rem; font-size: .95rem; line-height: 1.3; }
+.stat p { margin: 0; }
+
+/* ---------- numbered pipeline steps ---------- */
+.steps ol { counter-reset: step; list-style: none; padding: 0; margin: 1rem 0; }
+.steps ol li {
+  counter-increment: step; position: relative; background: $sage; border-radius: 14px;
+  padding: .8rem 1rem .8rem 4.3rem; margin-bottom: .6rem;
+}
+.steps ol li::before {
+  content: counter(step); position: absolute; left: .9rem; top: 50%; transform: translateY(-50%);
+  width: 2.5rem; height: 2.5rem; border-radius: 50%; background: $green; color: #fff;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: $headings-font-family; font-size: 1.1rem;
+}
+.steps ol li strong { color: $green; margin-right: .35rem; }
+
+/* ---------- generic soft card + figure card ---------- */
+.card-soft { background: $sage; border-radius: 14px; padding: 1.1rem 1.4rem; margin: 1.2rem 0; }
+.card-soft > :first-child { margin-top: 0; } .card-soft > :last-child { margin-bottom: 0; }
+.fig-card { background: #fff; border: 1px solid #e3e8d6; border-radius: 14px; padding: 1rem 1.1rem .6rem; margin: 1.4rem 0; }
+.fig-card img { border-radius: 4px; }
+
+/* ---------- callouts ---------- */
+.callout { border-radius: 12px; border-left-width: 6px; }
+.callout.callout-style-default.callout-tip { border-left-color: $leaf; background: #f7f9ee; }
+.callout.callout-style-default.callout-tip .callout-title { background: $sage; }
+
+/* ---------- blog card grid ---------- */
+.quarto-listing-category { display: none; }
+.quarto-grid-item.card { background: $sage; border: none; border-radius: 16px; overflow: hidden; transition: transform .18s ease, box-shadow .18s ease; }
+.quarto-grid-item.card:hover { transform: translateY(-5px); box-shadow: 0 14px 26px rgba(44,95,45,.18); }
+.quarto-grid-item .card-img-top { margin: 0; background: $sage; }
+.quarto-grid-item .card-img-top img.thumbnail-image { height: auto !important; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 0; }
+.quarto-grid-item .card-body { padding: 1.1rem 1.3rem .6rem; }
+.quarto-grid-item .listing-title { font-family: $headings-font-family; font-size: 1.3rem; line-height: 1.2; color: $green; font-weight: 700; margin-bottom: .5rem; }
+.quarto-grid-item .listing-description { font-size: .98rem; line-height: 1.4; color: $ink; }
+.quarto-grid-item .card-attribution, .quarto-grid-item .listing-date { color: $muted; font-size: .85rem; }
+.quarto-grid-item .listing-categories { margin-top: .6rem; }
+.quarto-grid-item .listing-category { background: $green; color: #fff !important; border: none; border-radius: 999px; padding: .15rem .7rem; font-size: .78rem; font-weight: 700; }
+.quarto-grid-item .card-footer { background: transparent; border-top: none; padding: 0 1.3rem 1rem; }
+.post-num { display: inline-block; font-weight: 700; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: $green; }
+.quarto-post .card-body { padding: 0; }
+
+/* ---------- poster page ---------- */
+.poster-frame { border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.14); overflow: hidden; margin: 1.2rem 0 1.6rem; }
+.poster-frame img { display: block; width: 100%; border-radius: 0; }
+
+/* ---------- tables ---------- */
+table { font-size: .95rem; }
+thead th { color: $green; border-bottom: 2px solid $leaf !important; }

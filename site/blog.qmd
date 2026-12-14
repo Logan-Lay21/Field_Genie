@@ -1,0 +1,14 @@
+---
+title: "The FieldGenie Blog"
+description: "Four posts on how a senior project got planned, rewritten, finished, and presented."
+listing:
+  contents: posts
+  type: grid
+  sort: "date"
+  grid-columns: 2
+  grid-item-border: false
+  fields: [image, title, description, date, categories]
+  date-format: "MMM D, YYYY"
+  categories: false
+page-layout: full
+---
