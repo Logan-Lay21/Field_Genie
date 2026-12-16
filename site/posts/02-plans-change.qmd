@@ -1,7 +1,7 @@
 ---
 title: "Post 2: Plans Change (and the Data Gets a Vote)"
 description: "From a Madison County Shiny app to a five-county forecast: what I had to change and what I learned along the way."
-date: 2026-12-15
+date: 2026-12-13
 image: ../images/thumb2.jpg
 categories: [What changed]
 ---
@@ -26,9 +26,9 @@ You can see the gap in the middle. The early weeks were learning Earth Engine. T
 
 The proposal was a 100 m grid and a field-drawing app. What I ended up with is a county-level forecast across five East Idaho counties: Madison, Jefferson, Bonneville, Fremont, and Bingham. A yield forecast needs yields to learn from, and the official numbers I could get at scale were USDA NASS county estimates, so the model had to live at the county level.
 
-::: {.callout-tip title="Your turn"}
-Is that really why? Replace this with the actual story: how long did you chase the field-level idea, and what made you decide to change course? Also: how did it feel to give up the Shiny app?
-:::
+Field-level forecasting would have been the better product, but field data at the detail I needed was not easy to come by. I did get some yield data from the campus fields, but a real model would need data from many more fields and many more seasons. The only way to know that data was solid would be to get it straight from the source: farmers and their combines. As a full-time student, I didn't have time to go collect it.
+
+So I stuck with public data, the USDA Cropland Data Layer, NASS county yields, and Sentinel-2 imagery, and built the forecast at the county level for now. The long-term goal is still a prediction for *your* field, not your whole county, but this is a good place to start.
 
 ### Barley took the spotlight
 
@@ -56,11 +56,10 @@ I scored the model with **leave-one-year-out** cross-validation instead of leavi
 - **Cache everything.** I saved each stage of the pipeline to a CSV so I could rerun the model without hitting Earth Engine or the NASS API again.
 - **The first plan is a hypothesis.** The proposal was my best guess before I'd touched the data. The data had better information.
 
-::: {.callout-tip title="Your turn"}
-This is the heart of the post, and nobody can write it but you. A few prompts:
+## Looking back
 
-- What was the single hardest moment of the project? What did you try?
-- What did you learn about Earth Engine, GIS, or remote sensing that you didn't expect?
-- Anything about managing a solo project, hours, or motivation?
-- If you want to mention switching senior project classes, this is the place.
-:::
+I went from never touching GIS to understanding how raster layers work and where the data comes from in the first place. That was an amazing journey, and I genuinely enjoyed it.
+
+That's not to say it was all sunshine and rainbows. More than once the data couldn't do what I'd planned, and I had to change course. I had to learn the APIs I was pulling from, and they didn't always play nice. And with 11 other credits pulling at my time, motivation ran pretty low at some points, and my hours swung up and down across the semester.
+
+I'm looking forward to graduating and having a bit more free time for projects like this, where I can work at a pace that's my own and a little easier on my brain.

@@ -1,7 +1,7 @@
 ---
 title: "Post 4: Poster Day and What I'd Tell Week-One Me"
 description: "Turning a semester into one poster and one presentation, plus the final lessons."
-date: 2026-12-17
+date: 2026-12-15
 image: ../images/thumb4.jpg
 categories: [Wrap-up]
 ---
@@ -16,13 +16,15 @@ The last piece of a senior project is squeezing a semester onto one poster, and 
 
 I built the figures in R and sized each one in inches to match its spot on the poster, so the font sizes on screen are the real printed font sizes. The poster tells the story in the order a reader needs it: the question, the data, the six-step pipeline, how good the forecast is, and the catch about crop rotation. The [full-size PDF is here](../images/FieldGenie_poster.pdf).
 
-::: {.callout-tip title="Your turn"}
-Fill in the part only you know:
+To be honest, I was scrambling to get the poster together and printed in time. Working with Claude Code to organize my research and build the poster was a lifesaver. The work and the ideas are all mine, but AI helped me turn them into a great presentation tool.
 
-- How did the poster come together? What got cut?
-- What happened at the presentation? Who was there, what questions did you get, and what would you change?
-- Anything that was harder to explain out loud than it was to build?
-:::
+## Poster day
+
+At the presentation, something unexpected happened. In class we'd talked about how few people actually stop and take an interest in your project. That would have been my experience too, if not for the GIS community on campus showing up at my poster.
+
+It started with a professor who cut me off while I was explaining NDVI. He told me he was a GIS professor and I didn't need to explain how NDVI works. I got excited and nervous at the same time. I told him everything I could about the project and asked for his feedback. Not long after, another GIS professor stopped by, then went and told his GIS students about my poster, and they started coming over too! It was so exciting to have people who understood the research come by and ask real questions.
+
+The hardest part to explain in person was the results. Without my code in front of me, and with someone who had no programming or modeling background, I had to give a quick crash course on a few ideas before I could really get into what the numbers meant.
 
 ## What I learned
 
@@ -37,9 +39,9 @@ Technically:
 
 And the less technical stuff:
 
-::: {.callout-tip title="Your turn"}
-A few honest sentences on what this project taught you about planning, scope, working solo, and asking people for help. What would you tell the version of you who wrote the proposal?
-:::
+Solo work on top of a full schedule was hard to find motivation for. When you plan a project, it's easy to be optimistic and have a great outlook. But you have to plan for the future you who has to actually do the work, and I didn't. I overlooked how busy my schedule would be and how that would affect what I'd set out to accomplish.
+
+Still, I'm really happy with what I learned, and that I was able to finish a meaningful project, even if it wasn't the one I originally planned.
 
 ## What's next
 

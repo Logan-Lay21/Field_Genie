@@ -1,7 +1,7 @@
 ---
 title: "Post 3: How FieldGenie Works, and How Well"
 description: "The pipeline, the numbers, and the honest caveats behind the forecast."
-date: 2026-12-16
+date: 2026-12-14
 image: ../images/thumb3.jpg
 categories: [Results]
 ---
@@ -44,8 +44,8 @@ The shape of that line is my favorite part. In late June the model is no better 
 - **The mask and the yields don't match exactly.** The mask keeps barley and spring wheat fields, while the yields are barley only.
 - **Crop rotation shrinks the mask** in some counties, especially Bingham.
 
-::: {.callout-tip title="Your turn"}
-- Why did the mask include spring wheat if the yields are barley only? Add the reasoning (or call it out as a limitation).
-- Any result that surprised you, like a county-year that was way off? Bingham 2025 sits high on the scatter plot.
-- One sentence on what you would try next with more time (a second predictor, more years, more counties).
-:::
+## What I'd do differently
+
+I totally forgot about crop rotation. It's one of those things that seems obvious from the outside, but it's easy to overlook when you're in the middle of a project. I did exactly that, until I realized my model was using fields that had already rotated out of spring wheat and barley the next year! Even with that problem baked in, the model held up pretty well.
+
+If I could go back, I'd tell myself two things. First, the week 8 to 16 window I settled on was a big part of the model's accuracy, so I'd have tested cutoff windows earlier. Second, I'd spend more time on crop rotation up front: figuring out how to detect which fields changed crops and accounting for it in the model.

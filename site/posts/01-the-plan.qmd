@@ -1,14 +1,14 @@
 ---
 title: "Post 1: Why I Wanted to Forecast Barley from Space"
 description: "How a GIS-curious data science student ended up with a satellite crop forecasting project, and the ambitious original plan."
-date: 2026-12-14
+date: 2026-12-12
 image: ../images/thumb1.jpg
 categories: [The plan]
 ---
 
-Every senior project starts with a constraint, and mine had three. I wanted something that mixed GIS and data science. I knew almost nothing about professional GIS. And I did not want to wander so far from what I already knew (R, the tidyverse, models) that I'd spend the whole semester just learning tools.
+Every senior project starts with a constraint, and mine had three. I wanted something that mixed GIS and data science. I knew almost nothing about professional GIS. And I didn't want to wander so far from what I already knew (R, the tidyverse, models) that I'd spend the whole semester just learning tools.
 
-Agriculture and forestry kept pulling at me, and I live in a part of Idaho where the Snake River Plain is basically one giant grain field. So the question got simple.
+Agriculture and forestry kept pulling at me, and I live in a part of Idaho where the Snake River Plain is basically one giant grain field. So the question pretty much picked itself.
 
 ## The idea
 
@@ -32,17 +32,10 @@ The stack was `rgee`, `sf`, `terra`, tidyverse, tidymodels, Parquet files querie
 
 ## Finding real people
 
-I didn't want this to be a pure desk exercise, so I emailed BYU-Idaho's Applied Plant Science department and the university farm. That led to a meeting with a crop and soil science professor, who agreed to look through old combine yield-monitor data from the university (2018 to 2019, uncalibrated) and share a folder with me. Real yield data from a real field would be the perfect test for the app.
+I didn't want this to be a pure desk exercise, so I emailed BYU-Idaho's Applied Plant Science department and the university farm. That led to a meeting with a crop and soil science professor, who agreed to dig up old combine yield-monitor data from the university farm (2018 to 2019, uncalibrated) and share it with me. Real yield data from a real field would be the perfect test for the app.
 
-::: {.callout-tip title="Your turn"}
-Add 2 or 3 sentences in your own voice here:
+Like I said, I came in knowing next to nothing about GIS, and this professor was a pro. Walking into that meeting, I felt like Luke going to train with Yoda, except I didn't even know what the Force was. I learned a ton from him. He walked me through how much trouble cloud cover causes for satellite imagery, and why yield data from the actual combines in the field would be far more accurate than county averages. He also showed me which fields belong to BYU-Idaho, so I could give those a closer look in my testing.
 
-- What did the meeting with the professor actually feel like? Any advice that stuck with you?
-- Why did the "draw your own field" idea matter to you? Who did you picture using it?
-- Was there a moment early on where the plan felt too big?
-- Do you want to name the professor (with their OK)? Right now they're unnamed.
-:::
+## Up next
 
-## What I'd tell you in the next post
-
-Spoiler: some of this survived and some of it did not. The next post is about what changed, and why the data had a vote.
+Spoiler: some of this plan survived and some of it didn't. The next post covers what changed, and why the data got a vote.
